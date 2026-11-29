@@ -1,0 +1,37 @@
+# Stage 7: named volumes.
+#
+# A container's own filesystem disappears when the container is removed.
+# A NAMED VOLUME is storage managed by Docker that lives outside any one
+# container, so a new container can pick up where the old one left off.
+#
+# Compare with stage 5: a bind mount points at a folder YOU choose on your
+# machine (great for code you edit). A named volume is managed by Docker
+# (great for data the app owns, like database files).
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DB_HOST=db            # the service name below
+      - DB_USER=postgres
+      - DB_PASSWORD=example   # fine for learning; use real secrets in production
+      - DB_NAME=postgres
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_PASSWORD=example
+    volumes:
+      # <volume name>:<folder inside the container>
+      # /var/lib/postgresql/data is where Postgres stores its data files.
+      - pgdata:/var/lib/postgresql/data
+
+# Declares the named volume. Docker creates it the first time it is needed
+# and keeps it until you delete it explicitly.
+volumes:
+  pgdata:
