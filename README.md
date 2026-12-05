@@ -2,8 +2,7 @@
 
 A staged, hands-on path for Node.js developers learning Docker - from
 "what is a container" through to sharing images on Docker Hub, building
-them automatically with GitHub Actions, and publishing them to a private
-registry (Azure Container Registry).
+them automatically with GitHub Actions.
 
 ## Who this is for
 
@@ -29,8 +28,7 @@ learn-docker-with-node/
 ├── 06-multi-env-compose/       # separate development and production Compose files
 ├── 07-persistent-volumes/      # preserve PostgreSQL data with a named volume
 ├── 08-cicd-github-actions/     # build and push images automatically with GitHub Actions
-├── 09-azure-acr/               # publish to a private registry: Azure Container Registry
-├── .github/workflows/          # the GitHub Actions workflows used by stages 8 and 9
+├── .github/workflows/          # the GitHub Actions workflow used by stage 8
 ├── README.md                   # you are here
 ```
 
@@ -40,10 +38,10 @@ what's new and how to run it. Stages 3 onward also have a
 `docker-compose.yml`. The stage READMEs contain the actual test/run
 instructions.
 
-Stages 8 and 9 each also use a workflow file. GitHub only runs workflows
-from `.github/workflows/` at the root of the repository, so those two files
-live there rather than inside the stage folders. Each stage README links to
-its workflow.
+Stage 8 uses a workflow file. GitHub only runs workflows from
+`.github/workflows/` at the root of the repository, so this file lives there
+rather than inside the stage folder. The Stage 8 README links to its
+workflow.
 
 ## Roadmap
 
@@ -57,7 +55,7 @@ its workflow.
 | 6 | [`06-multi-env-compose`](06-multi-env-compose) | Configure development and production Compose setups: build locally for development, run a tagged image in production |
 | 7 | [`07-persistent-volumes`](07-persistent-volumes) | Use a named volume to keep PostgreSQL data when its container is recreated |
 | 8 | [`08-cicd-github-actions`](08-cicd-github-actions) | Build and push images to Docker Hub automatically with GitHub Actions |
-| 9 | [`09-azure-acr`](09-azure-acr) | Publish and pull images with Azure Container Registry, a private registry, and sign in from GitHub Actions without a stored password |
+| 9 | `09-azure-acr` *(coming soon)* | Publish and pull images with Azure Container Registry, a private registry |
 
 ## Pre-requisites
 
@@ -75,10 +73,7 @@ its workflow.
   stage 2.
 - A free [GitHub](https://github.com/) account and your own copy (fork) of
   this repository - needed for stage 8, and for the optional GitHub Actions
-  part of stage 9. Workflows run in your repository, not in this one.
-- An [Azure account](https://azure.microsoft.com/free/) and the
-  [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) -
-  needed only for stage 9. Check with `az version`.
+  workflow. Workflows run in your repository, not in this one.
 
 Verify installations:
 
@@ -113,8 +108,7 @@ learn-docker-with-node/
 │   ├── pull_request_template.md
 │   ├── CODEOWNERS
 │   └── workflows/
-│       ├── 08-docker-publish.yml   # stage 8: build and push to Docker Hub
-│       └── 09-acr-publish.yml      # stage 9: build and push to Azure Container Registry
+│       └── 08-docker-publish.yml   # stage 8: build and push to Docker Hub
 │
 ├── 01-hello-docker/
 │   ├── README.md
@@ -180,15 +174,6 @@ learn-docker-with-node/
 │   ├── package.json
 │   ├── package-lock.json
 │   └── main.js
-├── 09-azure-acr/
-│   ├── README.md
-│   ├── .dockerignore
-│   ├── Dockerfile
-│   ├── docker-compose.yml
-│   ├── federated-credential.json   # template: lets GitHub Actions sign in to Azure
-│   ├── package.json
-│   ├── package-lock.json
-│   └── main.js
 ```
 
 ## General Docker commands reference
@@ -226,18 +211,8 @@ docker compose ps                           # list containers managed by the com
 docker compose logs -f                      # follow logs from all services
 ```
 
-Azure Container Registry commands introduced in stage 9 (the image name
-now starts with your registry's address, `<acr-name>.azurecr.io`):
-
-```bash
-az login                                                    # sign in to Azure
-az acr login --name <acr-name>                              # give Docker a short-lived login for your registry
-az acr repository list --name <acr-name> --output table     # list repositories in the registry
-az acr repository show-tags --name <acr-name> --repository <repository> --output table   # list tags of a repository
-```
-
-Stages 8 and 9 also use Git to trigger their workflows. A throwaway branch
-is a safe way to try them:
+Stage 8 also uses Git to trigger its workflow. A throwaway branch is a safe
+way to try it:
 
 ```bash
 git switch -c <branch-name>                 # create and switch to a new branch

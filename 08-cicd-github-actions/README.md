@@ -18,7 +18,9 @@ machine for every push.
 ## Where the workflow lives
 
 GitHub only reads workflows from `.github/workflows/` at the **root of the
-repository**, so this stage is split in two:
+repository**, so this stage is split in two. The workflow file must also be
+committed to the branch you push; a local file that has not been committed
+and pushed cannot start a GitHub Actions run:
 
 | Location | What it holds |
 |---|---|
@@ -27,6 +29,26 @@ repository**, so this stage is split in two:
 
 This is the one stage that can't be fully self-contained, because the
 workflow has to sit where GitHub looks for it.
+
+## A few GitHub Actions building blocks
+
+A workflow is written in YAML. This workflow uses a few common building
+blocks:
+
+| Term | Meaning here |
+|---|---|
+| Event / trigger | `push` starts a run for a matching push. `workflow_dispatch` adds a manual **Run workflow** option. |
+| Filter | `branches` and `paths` under `push` decide which pushes start a run. Here, any branch can match, but the commit must change this stage or the workflow file. |
+| Runner | The temporary machine that runs the job. Here it is `ubuntu-latest`. |
+| Job | A group of work run on a runner. This workflow has one job: `build-and-push`. |
+| Step | One operation in a job. Steps run in order; one can run a shell command or call a reusable action. |
+| Action | A reusable step, such as `actions/checkout` or `docker/login-action`. |
+| Secret | A protected value provided by repository settings, such as the Docker Hub token. Secrets are referenced in the workflow but their values are not written into it. |
+
+`uses:` calls an action, while `run:` executes a command on the runner.
+Expressions such as `${{ secrets.DOCKERHUB_TOKEN }}` and
+`${{ steps.vars.outputs.tag }}` pass settings and step outputs into later
+steps.
 
 ## What the workflow does
 
@@ -39,7 +61,9 @@ workflow has to sit where GitHub looks for it.
 
 It runs on a push to **any branch**, but only when files in this folder (or
 the workflow file itself) change. Each commit produces its own tag, such as
-`sha-3f9c2ab`.
+`sha-3f9c2ab`. The workflow runs from the branch version of
+`.github/workflows/08-docker-publish.yml`; make sure that file is included
+in the commit you push.
 
 ## Prerequisites
 
@@ -50,6 +74,8 @@ the workflow file itself) change. Each commit produces its own tag, such as
   or push the folders to your own repo. Workflows run in *your* repository,
   not in the original.
 - A free [Docker Hub](https://hub.docker.com/) account, as in stage 2.
+- GitHub Actions must be enabled for the repository, and its Actions
+  permissions must allow the actions used by the workflow.
 
 ## One-time setup: give GitHub access to Docker Hub
 
@@ -70,12 +96,15 @@ token, **not your password**.
 Secrets are encrypted, hidden in logs, and never appear in the workflow
 file. That is why it is safe to commit the workflow to a public repo.
 
-## How to test: push a branch
+## How to test: push a branch and inspect the run
 
 Use a throwaway branch so you can experiment freely:
 
 ```bash
 git switch -c try-ci
+
+# Confirm the workflow file is committed on this branch:
+git ls-tree HEAD -- .github/workflows/08-docker-publish.yml
 
 # Change the message in 08-cicd-github-actions/main.js, then:
 git add .
@@ -83,9 +112,34 @@ git commit -m "Try the CI workflow"
 git push -u origin try-ci
 ```
 
-Now open the **Actions** tab of your repository. A run named
-**08 - Build and push to Docker Hub** starts within seconds. Open it and
-watch the steps run one by one. A green tick means the image was pushed.
+The `git ls-tree` command should show
+`.github/workflows/08-docker-publish.yml`. If it prints nothing, the
+workflow is not committed on this branch: add and commit that file before
+pushing. GitHub needs the workflow file in the pushed branch to run the
+`push` trigger. The pushed commit must also change a path matched by the
+workflow's `paths` filter.
+
+After pushing, open the repository's **Actions** tab and select
+**08 - Build and push to Docker Hub**. Find the run for branch `try-ci` and
+open it. Check the commit shown on the run, then open the
+`build-and-push` job to follow each step's log. A green check means the job
+completed, including the image push; the **Show what was pushed** step
+summarizes the image tag.
+
+To start a run manually, use **Run workflow** on the workflow page and
+select a branch. For this button to be available, the workflow file must
+be present on the repository's default branch. The branch selector chooses
+which branch ref the manual run uses. A manual run is not subject to the
+`push` event's path filter.
+
+If no run appears, check that the workflow file is committed on the branch,
+that the pushed commit changed a path matched by the filter, and that
+GitHub Actions is enabled. If the run is blocked before its steps start,
+check **Settings > Actions > General > Actions permissions**; repository or
+organization policy must allow `actions/checkout` and the Docker actions.
+If a step starts and fails, open that step's log. Login failures commonly
+mean a missing or incorrect `DOCKERHUB_USERNAME` or `DOCKERHUB_TOKEN`
+repository secret.
 
 Check the result on Docker Hub: the `hello-docker-ci` repository now has a
 tag like `sha-3f9c2ab`. To find the tag for your commit:
@@ -94,11 +148,67 @@ tag like `sha-3f9c2ab`. To find the tag for your commit:
 git log -1 --format=%h
 ```
 
-Pull and run what the robot built - no source code or build needed:
+Use Compose to pull and run the exact image tag.
+
+**Before running the commands below, replace every occurrence of
+`<REPLACE_USER_NAME>` in `docker-compose.prod.yml` with your Docker Hub
+username.** For example, if your Docker Hub username is `learner123`, change:
+
+```yaml
+image: <REPLACE_USER_NAME>/hello-docker-ci:<REPLACE_COMMIT_TAG>
+```
+
+to:
+
+```yaml
+image: learner123/hello-docker-ci:<REPLACE_COMMIT_TAG>
+```
+
+Then replace `<REPLACE_COMMIT_TAG>` with the tag for your commit, such as
+`sha-3f9c2ab`. Do not enter either placeholder literally.
+
+A public image can be pulled without logging in. If you made the repository
+private, log in with your Docker Hub username and access token:
 
 ```bash
-docker run -p 8000:8000 yourusername/hello-docker-ci:sha-<your-commit-id>
+docker login --username <REPLACE_USER_NAME>
 ```
+
+Replace `<REPLACE_USER_NAME>` with your actual Docker Hub username; do not
+enter the placeholder literally. Docker prompts for a password; paste your
+Docker Hub access token, not your account password. The prompt does not
+display the token as you type. This interactive method needs no environment
+variable. For scripts or CI, you can pass a token that is already securely
+available as an environment variable through standard input:
+
+```powershell
+$env:DOCKERHUB_TOKEN | docker login --username <REPLACE_USER_NAME> --password-stdin
+```
+
+The example assumes `DOCKERHUB_TOKEN` is set in the current PowerShell
+process; you do not need to set it for the interactive login above. If you
+add it through Windows Environment Variables while VS Code is open, restart
+VS Code so its integrated terminal inherits the updated value. Do not pass
+the token with `--password`, which can expose it in shell history or process
+arguments. If login reports `unauthorized`, confirm the username is correct
+and that `DOCKERHUB_TOKEN` is set in this terminal and contains a valid
+Docker Hub access token. To check whether it is set without displaying the
+secret, run:
+
+```powershell
+if ([string]::IsNullOrWhiteSpace($env:DOCKERHUB_TOKEN)) { "Token is not set" } else { "Token is set" }
+```
+
+Then pull and start the published image from `08-cicd-github-actions`:
+
+```bash
+cd 08-cicd-github-actions
+docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
+These commands explicitly select the production file, so Compose pulls the
+tagged image instead of using the local build configuration.
 
 ```bash
 curl http://localhost:8000/
@@ -143,19 +253,12 @@ docker compose up --build
 
 ## Stop and clean up
 
-If you ran a container in the foreground, press `Ctrl+C`; otherwise:
+To stop the local Compose setup, press `Ctrl+C` or run `docker compose down`.
+For the published image, stop its Compose setup with:
 
 ```bash
-docker ps -a
-docker stop <container_id_or_name>
-docker rm <container_id_or_name>
+docker compose -f docker-compose.yml -f docker-compose.prod.yml down
 ```
 
 You can delete test tags from Docker Hub, and delete the throwaway branch
 with `git push origin --delete try-ci`.
-
-## What's next
-
-[`09-azure-acr`](../09-azure-acr) - the same registry idea, but a **private**
-registry in Azure, and a workflow that signs in to Azure without storing any
-password in GitHub.
