@@ -20,6 +20,12 @@ your machine to somewhere else.**
 A registry (Docker Hub, GHCR, ACR, etc.) is just a storage/distribution
 service for images - like GitHub, but for images instead of code.
 
+## Pre-requisites
+
+- **Docker Desktop** - must be running to build and run the image.
+- A free [Docker Hub](https://hub.docker.com/) account - needed to push
+  the image. You can pull and run public images without signing in.
+
 ## Try it
 
 You'll need a free [Docker Hub](https://hub.docker.com/) account for

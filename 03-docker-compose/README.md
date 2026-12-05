@@ -36,7 +36,7 @@ docker compose up
 ## Prerequisites
 
 - **Docker Desktop** — must be running before any `docker` command.
-- **Node.js** (v18+) and **npm** — only needed if you want to run the app
+- **Node.js** (v24+) and **npm** — only needed if you want to run the app
   locally without Docker; not required for the container.
 
 ## How to test

@@ -3,7 +3,7 @@
 # What changes is how you RUN it: instead of a long docker run command with
 # flags, docker-compose.yml describes it declaratively in one file.
 
-FROM node:18-slim
+FROM node:24-slim
 
 WORKDIR /app
 

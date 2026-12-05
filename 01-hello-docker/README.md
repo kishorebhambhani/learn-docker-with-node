@@ -10,6 +10,12 @@ and a Dockerfile that turns it into a container image.
 An **image** is a snapshot of your app + everything it needs to run.
 A **container** is that image actually running.
 
+## Pre-requisites
+
+- **Docker Desktop** - must be running to build and run the container.
+- **Node.js** (v24+) and **npm** - only needed for the optional local
+  verification step below; Docker provides Node.js inside the container.
+
 ## Step 0: run it locally first (recommended before Docker)
 
 Before wrapping anything in a container, confirm the app itself
@@ -90,7 +96,7 @@ docker run -p 4000:4000 -e PORT=4000 --name container-node-app-4000 hello-docker
   a Docker build, we want *exactly* what's in `package-lock.json`
   every single time, with no surprises - that's what `npm ci` gives us.
 - You don't need Node.js on your machine to run the container - it
-  brings its own copy from the `node:18-slim` base image. Node.js is
+  brings its own copy from the `node:24-slim` base image. Node.js is
   only needed on the host for the optional local verification step.
 - If you change `main.js` and want to see the change, you have to
   **rebuild** the image (`docker build` again) - a running container
