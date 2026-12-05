@@ -2,7 +2,7 @@
 # Development builds this file locally. Production never builds on the
 # server — it pulls an image that was already built and pushed (stage 2).
 
-FROM node:18-slim
+FROM node:24-slim
 
 # A build argument lets docker-compose.override.yml change how this image
 # is built without editing the Dockerfile. Default: production behaviour.

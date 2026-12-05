@@ -2,7 +2,7 @@
 # The image doesn't change. The new idea lives in docker-compose.yml: where
 # the database keeps its files, and why that place must outlive the container.
 
-FROM node:18-slim
+FROM node:24-slim
 
 WORKDIR /app
 

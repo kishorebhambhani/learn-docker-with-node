@@ -1,0 +1,21 @@
+{
+  "name": "08-cicd-github-actions",
+  "version": "1.0.0",
+  "description": "Stage 8: build and push the image to Docker Hub automatically with GitHub Actions",
+  "homepage": "https://github.com/kishorebhambhani/learn-docker-with-node#readme",
+  "bugs": {
+    "url": "https://github.com/kishorebhambhani/learn-docker-with-node/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kishorebhambhani/learn-docker-with-node.git"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

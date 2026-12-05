@@ -4,7 +4,7 @@
 
 # Every Dockerfile starts FROM a base image. This one already has Node.js
 # installed, so we don't have to install it ourselves.
-FROM node:18-slim
+FROM node:24-slim
 
 # All commands below run inside this folder, inside the container.
 # It doesn't need to match any folder name on your actual computer.

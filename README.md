@@ -1,8 +1,9 @@
 # learn-docker-with-node
 
 A staged, hands-on path for Node.js developers learning Docker - from
-"what is a container" through to sharing images on Docker Hub and
-publishing them to a private registry (Azure Container Registry).
+"what is a container" through to sharing images on Docker Hub, building
+them automatically with GitHub Actions, and publishing them to a private
+registry (Azure Container Registry).
 
 ## Who this is for
 
@@ -27,6 +28,9 @@ learn-docker-with-node/
 ├── 05-bind-mounts/             # mount local code for live development edits
 ├── 06-multi-env-compose/       # separate development and production Compose files
 ├── 07-persistent-volumes/      # preserve PostgreSQL data with a named volume
+├── 08-cicd-github-actions/     # build and push images automatically with GitHub Actions
+├── 09-azure-acr/               # publish to a private registry: Azure Container Registry
+├── .github/workflows/          # the GitHub Actions workflows used by stages 8 and 9
 ├── README.md                   # you are here
 ```
 
@@ -35,6 +39,11 @@ Each stage has a `.dockerignore`, `Dockerfile`, app code (`main.js`,
 what's new and how to run it. Stages 3 onward also have a
 `docker-compose.yml`. The stage READMEs contain the actual test/run
 instructions.
+
+Stages 8 and 9 each also use a workflow file. GitHub only runs workflows
+from `.github/workflows/` at the root of the repository, so those two files
+live there rather than inside the stage folders. Each stage README links to
+its workflow.
 
 ## Roadmap
 
@@ -47,8 +56,8 @@ instructions.
 | 5 | [`05-bind-mounts`](05-bind-mounts) | Mount local code into a container for live development edits with a bind mount and `nodemon` |
 | 6 | [`06-multi-env-compose`](06-multi-env-compose) | Configure development and production Compose setups: build locally for development, run a tagged image in production |
 | 7 | [`07-persistent-volumes`](07-persistent-volumes) | Use a named volume to keep PostgreSQL data when its container is recreated |
-| 8 | `08-cicd-github-actions` *(coming soon)* | Build and push images to Docker Hub automatically with GitHub Actions |
-| 9 | `09-azure-acr` *(coming soon)* | Publish and pull images with Azure Container Registry, a private registry |
+| 8 | [`08-cicd-github-actions`](08-cicd-github-actions) | Build and push images to Docker Hub automatically with GitHub Actions |
+| 9 | [`09-azure-acr`](09-azure-acr) | Publish and pull images with Azure Container Registry, a private registry, and sign in from GitHub Actions without a stored password |
 
 ## Pre-requisites
 
@@ -56,14 +65,20 @@ instructions.
   Must be running before any `docker` command, or you'll see
   `error during connect: this error may indicate that the docker
   daemon is not running`.
-- **Node.js** (v18+) and **npm** - [Download](https://nodejs.org/).
+- **Node.js** (v24+) and **npm** - [Download](https://nodejs.org/).
   Needed for a stage's optional local verification step, but not
   required to build or run any app in a container. The bind-mount stage
   can be checked locally with `npm install` and `node main.js` to confirm
   the HTTP response before or after using Docker Compose.
 - A free [Docker Hub](https://hub.docker.com/) account - needed for
-  stage 2. Later stages may use Docker Hub, another registry, or Azure
-  Container Registry.
+  stages 2 and 8. Stage 6's production demo reuses the image you push in
+  stage 2.
+- A free [GitHub](https://github.com/) account and your own copy (fork) of
+  this repository - needed for stage 8, and for the optional GitHub Actions
+  part of stage 9. Workflows run in your repository, not in this one.
+- An [Azure account](https://azure.microsoft.com/free/) and the
+  [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) -
+  needed only for stage 9. Check with `az version`.
 
 Verify installations:
 
@@ -96,7 +111,10 @@ learn-docker-with-node/
 ├── .gitignore
 ├── .github/
 │   ├── pull_request_template.md
-│   └── CODEOWNERS
+│   ├── CODEOWNERS
+│   └── workflows/
+│       ├── 08-docker-publish.yml   # stage 8: build and push to Docker Hub
+│       └── 09-acr-publish.yml      # stage 9: build and push to Azure Container Registry
 │
 ├── 01-hello-docker/
 │   ├── README.md
@@ -154,6 +172,23 @@ learn-docker-with-node/
 │   ├── package.json
 │   ├── package-lock.json
 │   └── main.js
+├── 08-cicd-github-actions/
+│   ├── README.md
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── package.json
+│   ├── package-lock.json
+│   └── main.js
+├── 09-azure-acr/
+│   ├── README.md
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── federated-credential.json   # template: lets GitHub Actions sign in to Azure
+│   ├── package.json
+│   ├── package-lock.json
+│   └── main.js
 ```
 
 ## General Docker commands reference
@@ -189,6 +224,25 @@ docker compose up --build                   # force a rebuild even if the image 
 docker compose down                         # stop and remove containers started by the compose file
 docker compose ps                           # list containers managed by the compose file
 docker compose logs -f                      # follow logs from all services
+```
+
+Azure Container Registry commands introduced in stage 9 (the image name
+now starts with your registry's address, `<acr-name>.azurecr.io`):
+
+```bash
+az login                                                    # sign in to Azure
+az acr login --name <acr-name>                              # give Docker a short-lived login for your registry
+az acr repository list --name <acr-name> --output table     # list repositories in the registry
+az acr repository show-tags --name <acr-name> --repository <repository> --output table   # list tags of a repository
+```
+
+Stages 8 and 9 also use Git to trigger their workflows. A throwaway branch
+is a safe way to try them:
+
+```bash
+git switch -c <branch-name>                 # create and switch to a new branch
+git push -u origin <branch-name>            # push it; the workflow starts, see the repo's Actions tab
+git push origin --delete <branch-name>      # delete the branch when you're done
 ```
 
 Each stage's README covers its own command sequence, options, and
