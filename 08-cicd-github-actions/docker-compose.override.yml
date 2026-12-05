@@ -1,0 +1,5 @@
+# Local development: Compose loads this automatically with docker-compose.yml.
+
+services:
+  app:
+    build: .

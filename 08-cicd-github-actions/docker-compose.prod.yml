@@ -1,0 +1,7 @@
+# Published image: replace <REPLACE_USER_NAME> with your Docker Hub username
+# and replace <REPLACE_COMMIT_TAG> with the tag for your commit, then use
+# this file with docker-compose.yml (not the local override).
+
+services:
+  app:
+    image: <REPLACE_USER_NAME>/hello-docker-ci:<REPLACE_COMMIT_TAG>

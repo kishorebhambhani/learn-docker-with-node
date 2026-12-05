@@ -1,12 +1,8 @@
-# For running the app on YOUR machine while you try this stage.
-# The image that GitHub Actions builds and pushes is described in
-# .github/workflows/08-docker-publish.yml, not here.
-#
-# Same app, same Dockerfile as every stage since 3.
+# Shared settings for running either the local build or the image from
+# Docker Hub. The selected Compose override supplies the image source.
 
 services:
   app:
-    build: .
     ports:
       - "8000:8000"
     environment:
