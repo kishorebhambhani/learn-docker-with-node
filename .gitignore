@@ -3,3 +3,5 @@ dist/
 .env
 .env.local
 plan.md
+pr-comment.md
+.github\skills\
