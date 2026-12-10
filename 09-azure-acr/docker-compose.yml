@@ -1,0 +1,13 @@
+# For running the app on YOUR machine while you try this stage.
+# Publishing to Azure Container Registry is done with the commands in the
+# README.
+#
+# Same app, same Dockerfile as every stage since 3.
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000

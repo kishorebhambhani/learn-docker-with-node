@@ -1,0 +1,21 @@
+{
+  "name": "09-azure-acr",
+  "version": "1.0.0",
+  "description": "Stage 9: publish and pull the image with Azure Container Registry",
+  "homepage": "https://github.com/kishorebhambhani/learn-docker-with-node#readme",
+  "bugs": {
+    "url": "https://github.com/kishorebhambhani/learn-docker-with-node/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kishorebhambhani/learn-docker-with-node.git"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

@@ -28,6 +28,7 @@ learn-docker-with-node/
 ├── 06-multi-env-compose/       # separate development and production Compose files
 ├── 07-persistent-volumes/      # preserve PostgreSQL data with a named volume
 ├── 08-cicd-github-actions/     # build and push images automatically with GitHub Actions
+├── 09-azure-acr/               # publish and pull images with Azure Container Registry
 ├── .github/workflows/          # the GitHub Actions workflow used by stage 8
 ├── README.md                   # you are here
 ```
@@ -55,7 +56,7 @@ workflow.
 | 6 | [`06-multi-env-compose`](06-multi-env-compose) | Configure development and production Compose setups: build locally for development, run a tagged image in production |
 | 7 | [`07-persistent-volumes`](07-persistent-volumes) | Use a named volume to keep PostgreSQL data when its container is recreated |
 | 8 | [`08-cicd-github-actions`](08-cicd-github-actions) | Build and push images to Docker Hub automatically with GitHub Actions |
-| 9 | `09-azure-acr` *(coming soon)* | Publish and pull images with Azure Container Registry, a private registry |
+| 9 | [`09-azure-acr`](09-azure-acr) | Publish and pull images with Azure Container Registry, a private registry |
 
 ## Pre-requisites
 
@@ -72,8 +73,11 @@ workflow.
   stages 2 and 8. Stage 6's production demo reuses the image you push in
   stage 2.
 - A free [GitHub](https://github.com/) account and your own copy (fork) of
-  this repository - needed for stage 8, and for the optional GitHub Actions
-  workflow. Workflows run in your repository, not in this one.
+  this repository - needed for stage 8. Its workflow runs in your
+  repository, not in this one.
+- An **Azure account with an active subscription** and the **Azure CLI** -
+  needed for stage 9. The subscription must allow you to create a resource
+  group and an ACR registry; see [`09-azure-acr`](09-azure-acr).
 
 Verify installations:
 
@@ -218,6 +222,18 @@ way to try it:
 git switch -c <branch-name>                 # create and switch to a new branch
 git push -u origin <branch-name>            # push it; the workflow starts, see the repo's Actions tab
 git push origin --delete <branch-name>      # delete the branch when you're done
+```
+
+Azure Container Registry commands introduced in stage 9:
+
+```bash
+az login
+az group create --name <resource-group> --location <location>
+az acr create --resource-group <resource-group> --name <acr-name> --sku Basic
+az acr login --name <acr-name>
+az acr repository list --name <acr-name> --output table
+az acr repository show-tags --name <acr-name> --repository <repository> --output table
+az group delete --name <resource-group> --yes
 ```
 
 Each stage's README covers its own command sequence, options, and
