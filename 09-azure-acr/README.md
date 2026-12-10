@@ -52,11 +52,31 @@ unique**, 5-50 characters, lowercase letters and numbers only (for example
 
 ```bash
 az login
+```
 
+If your account requires a specific tenant, sign in with its tenant
+(directory) ID instead:
+
+```bash
+az login --tenant <tenant-id>
+```
+
+If you have access to multiple subscriptions, list them and select the one
+where you want to create the registry:
+
+```bash
+az account list --output table
+az account set --subscription <subscription-id>
+```
+
+```bash
 az group create --name rg-learn-docker --location uksouth
 
 az acr create --resource-group rg-learn-docker --name <acr-name> --sku Basic
 ```
+
+Replace `<tenant-id>` and `<subscription-id>` with the IDs for your tenant
+and subscription.
 
 A resource group is just a folder that holds Azure resources, so you can
 delete everything at once later. If `az acr create` complains that the
